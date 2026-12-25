@@ -1,0 +1,3074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas, Dad!</title>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & RESET (Zero External Dependencies)
+    ========================================================== */
+    :root {
+      --bg-deep: #0b1411;
+      --bg-top: #101c18;
+      --bg-bottom: #192b24;
+      --surface: #172821;
+      --surface-elevated: #1e332a;
+      --crimson: #b91c1c;
+      --crimson-bright: #dc2626;
+      --crimson-dark: #7f1d1d;
+      --brass: #eab308;
+      --brass-light: #fbbf24;
+      --brass-soft: rgba(251, 191, 36, 0.24);
+      --parchment: #fdf6e7;
+      --parchment-shade: #f2e4c9;
+      --ink: #1f1b16;
+      --ink-muted: #574c3f;
+      --text-main: #fdf6e7;
+      --text-muted: rgba(253, 246, 231, 0.74);
+      --text-subtle: rgba(253, 246, 231, 0.54);
+      --green-ok: #15803d;
+      --green-bg: rgba(22, 163, 74, 0.18);
+      --red-err: #b91c1c;
+      --red-bg: rgba(220, 38, 38, 0.18);
+      --font-serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, 'Times New Roman', serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-hand: 'Brush Script MT', 'Segoe Script', 'Comic Sans MS', Georgia, cursive;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Background Snow Canvas */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 18px 12px;
+      }
+      .app-shell {
+        min-height: 820px;
+        max-height: 93vh;
+        border-radius: 28px;
+        border: 1px solid rgba(251, 191, 36, 0.28);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+      }
+    }
+
+    /* Compact Top Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: rgba(16, 28, 24, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+    }
+
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-star {
+      color: var(--brass-light);
+      font-size: 15px;
+    }
+
+    .top-title {
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--parchment);
+      letter-spacing: 0.01em;
+    }
+
+    .header-music-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      color: var(--brass-light);
+      font-size: 11px;
+      font-weight: 600;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .header-music-pill.inactive {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.92);
+    }
+
+    /* Scrollable Main Area */
+    .main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 18px 94px;
+      scrollbar-width: none;
+    }
+    .main-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: panelFade 0.26s ease-out;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Headings */
+    .section-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--brass-light);
+      margin-bottom: 4px;
+    }
+
+    .heading-serif {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--parchment);
+      line-height: 1.18;
+    }
+
+    .subheading {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* =========================================================
+       TAB 1: LEG LAMP & INTERACTIVE CHRISTMAS CARD
+    ========================================================== */
+    .lamp-showcase {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 4px 0 18px;
+    }
+
+    .window-frame {
+      position: relative;
+      width: 210px;
+      height: 196px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 42%, rgba(251, 191, 36, 0.34) 0%, rgba(234, 179, 8, 0.12) 48%, rgba(16, 28, 24, 0.92) 82%);
+      border: 2px solid rgba(251, 191, 36, 0.38);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 0 28px rgba(251, 191, 36, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .lamp-glow-orb {
+      position: absolute;
+      top: 16px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.48) 0%, rgba(251, 191, 36, 0.14) 55%, transparent 75%);
+      animation: lampFlicker 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes lampFlicker {
+      0%, 100% { opacity: 0.78; transform: scale(1); }
+      35% { opacity: 0.98; transform: scale(1.06); }
+      65% { opacity: 0.84; transform: scale(0.98); }
+    }
+
+    .crate-tag {
+      margin-top: -12px;
+      z-index: 4;
+      background: linear-gradient(180deg, #d6b27c, #b98f54);
+      color: #2b1d0e;
+      font-family: var(--font-serif);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1.5px solid #6b4b22;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      transform: rotate(-1.5deg);
+    }
+
+    /* Sealed Envelope */
+    .envelope-wrap {
+      position: relative;
+    }
+
+    .envelope-btn {
+      display: block;
+      width: 100%;
+    }
+
+    .envelope-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 18px;
+      background: var(--parchment);
+      border: 2px solid rgba(234, 179, 8, 0.52);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+      overflow: hidden;
+      transition: transform 0.22s ease;
+    }
+
+    .envelope-btn:hover .envelope-card {
+      transform: translateY(-2px);
+    }
+    .envelope-btn:active .envelope-card {
+      transform: scale(0.98);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 58%;
+      background: var(--parchment-shade);
+      clip-path: polygon(0 0, 100% 0, 50% 62%);
+      border-bottom: 1px solid rgba(234, 179, 8, 0.35);
+    }
+
+    .envelope-border {
+      position: absolute;
+      inset: 11px;
+      border-radius: 12px;
+      border: 1px dashed rgba(185, 28, 28, 0.35);
+      pointer-events: none;
+    }
+
+    .brass-seal {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fde047, #eab308 58%, #a16207);
+      border: 2.5px solid #854d0e;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), 0 0 0 5px rgba(234, 179, 8, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #422006;
+      transition: transform 0.22s ease;
+    }
+
+    .envelope-btn:hover .brass-seal {
+      transform: translate(-50%, -50%) scale(1.07);
+    }
+
+    .envelope-footer {
+      position: absolute;
+      bottom: 18px;
+      inset-inline: 16px;
+      text-align: center;
+    }
+
+    .envelope-to {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .envelope-cta {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--crimson);
+      margin-top: 4px;
+      animation: ctaPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes ctaPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.48; }
+    }
+
+    /* Sparkle Burst */
+    .sparkle-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 30;
+    }
+
+    .sparkle-dot {
+      position: absolute;
+      left: 50%;
+      top: 38%;
+      font-size: 16px;
+      animation: sparkleFly 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes sparkleFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(1.3); }
+    }
+
+    /* Opened Letter Card */
+    .letter-card {
+      border-radius: 18px;
+      background: var(--parchment);
+      color: var(--ink);
+      padding: 22px 20px;
+      border: 2px solid rgba(234, 179, 8, 0.55);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      animation: letterReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes letterReveal {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .letter-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(185, 28, 28, 0.24);
+    }
+
+    .letter-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--crimson);
+    }
+
+    .letter-heading {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--crimson);
+      margin-bottom: 12px;
+    }
+
+    .letter-body {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: #241e18;
+    }
+
+    .letter-body p + p {
+      margin-top: 13px;
+    }
+
+    .letter-sig {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 16px;
+    }
+
+    .letter-footer-actions {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(185, 28, 28, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 13px;
+      background: linear-gradient(180deg, var(--crimson-bright), var(--crimson));
+      color: var(--parchment);
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      box-shadow: 0 6px 18px rgba(185, 28, 28, 0.42);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      background: linear-gradient(180deg, #fbbf24, #d97706);
+      color: #241404;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(217, 119, 6, 0.35);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .btn-gold:active {
+      transform: scale(0.98);
+    }
+
+    .btn-subtle-dark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(31, 27, 22, 0.08);
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      align-self: center;
+    }
+
+    /* =========================================================
+       TAB 2: BUILT-IN CHRISTMAS JUKEBOX & POLAROID GALLERY
+    ========================================================== */
+    .jukebox-card {
+      background: linear-gradient(145deg, rgba(30, 51, 42, 0.96), rgba(20, 36, 30, 0.98));
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .jukebox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .jukebox-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .jukebox-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--brass-light);
+      margin-bottom: 3px;
+    }
+
+    .jukebox-track {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--parchment);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .jukebox-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .jb-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(16, 28, 24, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      color: var(--brass-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease;
+    }
+
+    .jb-btn:active {
+      transform: scale(0.92);
+    }
+
+    .jb-play {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(180deg, var(--crimson-bright), var(--crimson));
+      border-color: rgba(251, 191, 36, 0.45);
+      color: var(--parchment);
+      box-shadow: 0 4px 12px rgba(185, 28, 28, 0.45);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+
+    .eq-bar {
+      width: 2.5px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--brass-light);
+    }
+
+    .eq-bars.playing .eq-bar:nth-child(1) { animation: eqJump 0.68s ease-in-out infinite; }
+    .eq-bars.playing .eq-bar:nth-child(2) { animation: eqJump 0.52s ease-in-out 0.14s infinite; }
+    .eq-bars.playing .eq-bar:nth-child(3) { animation: eqJump 0.76s ease-in-out 0.28s infinite; }
+
+    @keyframes eqJump {
+      0%, 100% { height: 3px; }
+      50% { height: 11px; }
+    }
+
+    .jukebox-vol {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(251, 191, 36, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vol-btn {
+      color: var(--brass-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    input[type="range"].vol-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(251, 191, 36, 0.25);
+      outline: none;
+    }
+
+    input[type="range"].vol-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--brass-light);
+      border: 2px solid var(--bg-top);
+      cursor: pointer;
+    }
+
+    input[type="range"].vol-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--brass-light);
+      border: 2px solid var(--bg-top);
+      cursor: pointer;
+    }
+
+    .vol-pct {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      width: 34px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Polaroid Gallery */
+    .polaroid-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .polaroid-card {
+      width: 100%;
+      text-align: left;
+      background: var(--parchment);
+      padding: 12px 12px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(234, 179, 8, 0.42);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+      transition: transform 0.2s ease;
+    }
+
+    .polaroid-card:nth-child(odd) { transform: rotate(-0.8deg); }
+    .polaroid-card:nth-child(even) { transform: rotate(0.8deg); }
+    .polaroid-card:active { transform: scale(0.98) rotate(0deg); }
+
+    .polaroid-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #1b2d26;
+    }
+
+    .polaroid-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .polaroid-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #162620, #233b31);
+      color: var(--parchment);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .polaroid-ph-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      color: var(--brass-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .polaroid-caption-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 4px 0;
+    }
+
+    .polaroid-caption {
+      font-family: var(--font-hand);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .polaroid-num {
+      font-family: var(--font-serif);
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(185, 28, 28, 0.72);
+    }
+
+    .local-test-box {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(251, 191, 36, 0.2);
+      text-align: center;
+    }
+
+    .local-test-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 12px;
+      background: rgba(30, 51, 42, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      color: var(--parchment);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .local-test-status {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      margin-top: 7px;
+    }
+
+    /* =========================================================
+       TAB 3: RED RYDER BACKYARD RANGE (MINI-GAME)
+    ========================================================== */
+    .range-hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .hud-box {
+      background: rgba(30, 51, 42, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .hud-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-subtle);
+    }
+
+    .hud-val {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--brass-light);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .range-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .combo-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--parchment);
+      background: rgba(185, 28, 28, 0.35);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .sfx-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--brass-light);
+      background: rgba(30, 51, 42, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .range-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3.35;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+      background: #142530;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #rangeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* Icicle Easter Egg Toast */
+    .eye-toast {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(127, 29, 29, 0.95);
+      border: 1.5px solid var(--brass-light);
+      color: var(--parchment);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .eye-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Start / Round-End Overlay inside Range */
+    .range-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      background: rgba(12, 22, 19, 0.84);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .range-overlay h3 {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      color: var(--brass-light);
+      margin-bottom: 6px;
+    }
+
+    .range-overlay p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      max-width: 310px;
+      margin-bottom: 14px;
+    }
+
+    .range-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 11px;
+      color: var(--parchment);
+    }
+
+    .legend-chip {
+      background: rgba(253, 246, 231, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .range-overlay-btns {
+      width: 100%;
+      max-width: 270px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .range-bottom-bar {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* =========================================================
+       TAB 4: A CHRISTMAS STORY MOVIE TRIVIA
+    ========================================================== */
+    .trivia-card {
+      background: var(--parchment);
+      color: var(--ink);
+      border-radius: 18px;
+      padding: 20px 18px;
+      border: 2px solid rgba(234, 179, 8, 0.52);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .trivia-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--crimson);
+      margin-bottom: 7px;
+    }
+
+    .trivia-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(31, 27, 22, 0.12);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .trivia-fill {
+      height: 100%;
+      width: 10%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--crimson), var(--brass));
+      transition: width 0.3s ease;
+    }
+
+    .trivia-q {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.38;
+      margin-bottom: 16px;
+    }
+
+    .trivia-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .trivia-opt {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid rgba(31, 27, 22, 0.16);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+    }
+
+    .trivia-opt:hover:not(:disabled) {
+      border-color: var(--crimson);
+      background: #fffaf0;
+    }
+
+    .trivia-opt:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .trivia-opt.correct {
+      background: var(--green-bg);
+      border-color: var(--green-ok);
+      color: #14532d;
+    }
+
+    .trivia-opt.wrong {
+      background: var(--red-bg);
+      border-color: var(--red-err);
+      color: #7f1d1d;
+    }
+
+    .trivia-feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--parchment-shade);
+      border-left: 4px solid var(--brass);
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.48;
+    }
+
+    .trivia-feedback strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .trivia-next-wrap {
+      margin-top: 14px;
+    }
+
+    .trivia-end {
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    .trivia-score-big {
+      font-family: var(--font-serif);
+      font-size: 42px;
+      font-weight: 700;
+      color: var(--crimson);
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+
+    .trivia-rank-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fde047, #eab308);
+      color: #422006;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .trivia-best-note {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+
+    .trivia-end-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* =========================================================
+       FIXED 4-TAB BOTTOM NAVIGATION BAR
+    ========================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      height: 68px;
+      background: rgba(14, 25, 21, 0.97);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(251, 191, 36, 0.28);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px 8px;
+      z-index: 30;
+    }
+
+    @media (min-width: 640px) {
+      .bottom-nav {
+        position: absolute;
+      }
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 12px;
+      color: var(--text-subtle);
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .nav-btn span {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-btn.active {
+      color: var(--brass-light);
+      background: rgba(251, 191, 36, 0.14);
+    }
+
+    /* =========================================================
+       MODALS: PHOTO LIGHTBOX & MARKSMANSHIP CERTIFICATE
+    ========================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(23, 40, 33, 0.95);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--parchment);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--parchment);
+      padding: 14px 14px 20px;
+      border-radius: 14px;
+      border: 2px solid rgba(234, 179, 8, 0.5);
+    }
+
+    .lightbox-media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #162620;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      font-family: var(--font-hand);
+      font-size: 26px;
+      color: var(--ink);
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    /* Marksmanship Certificate */
+    .cert-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--parchment);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 18px;
+      border: 3px double #854d0e;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .cert-inner {
+      border: 1.5px solid rgba(185, 28, 28, 0.45);
+      border-radius: 10px;
+      padding: 18px 14px;
+    }
+
+    .cert-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--crimson);
+    }
+
+    .cert-title {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 6px 0 4px;
+    }
+
+    .cert-awarded {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+
+    .cert-name {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--crimson);
+      border-bottom: 1.5px solid rgba(133, 77, 14, 0.4);
+      display: inline-block;
+      padding: 2px 18px;
+      margin: 4px 0 10px;
+    }
+
+    .cert-rank {
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      font-style: italic;
+      color: var(--ink);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .cert-seal-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 10px 0 16px;
+    }
+
+    .cert-gold-seal {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fde047, #eab308 60%, #a16207);
+      border: 2px dashed #713f12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #422006;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 1.1;
+      box-shadow: 0 4px 12px rgba(133, 77, 14, 0.35);
+    }
+
+    .cert-score-meta {
+      text-align: left;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .cert-score-meta strong {
+      display: block;
+      font-size: 15px;
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Falling Snow -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Mobile-First App Shell -->
+  <div class="app-shell">
+
+    <!-- Compact Top Header -->
+    <header class="top-header">
+      <div class="top-brand">
+        <span class="top-star" aria-hidden="true">★</span>
+        <span class="top-title">Merry Christmas, Dad!</span>
+      </div>
+      <button id="header-music-pill" type="button" class="header-music-pill inactive" aria-label="Now playing music">
+        <span class="eq-bars playing" aria-hidden="true">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </span>
+        <span id="header-music-text">Playing</span>
+      </button>
+    </header>
+
+    <!-- Scrollable Main Content -->
+    <main id="main-scroll" class="main-scroll">
+
+      <!-- =========================================================
+           TAB 1: CHRISTMAS CARD (HOME)
+      ========================================================== -->
+      <section id="tab-card" class="tab-panel active">
+        <div class="lamp-showcase">
+          <div class="window-frame" aria-label="Glowing Leg Lamp in a cozy winter window">
+            <div class="lamp-glow-orb"></div>
+            <!-- Custom SVG: Iconic Glowing Leg Lamp -->
+            <svg width="150" height="176" viewBox="0 0 150 176" fill="none">
+              <!-- Subtle window mullions -->
+              <line x1="75" y1="0" x2="75" y2="176" stroke="rgba(253,246,231,0.12)" stroke-width="2"/>
+              <line x1="0" y1="90" x2="150" y2="90" stroke="rgba(253,246,231,0.12)" stroke-width="2"/>
+              <!-- Warm light cone -->
+              <polygon points="44,72 106,72 128,158 22,158" fill="rgba(254, 240, 138, 0.13)"/>
+              <!-- Lamp Finial -->
+              <circle cx="75" cy="18" r="3.5" fill="#fbbf24"/>
+              <!-- Iconic Fringed Lampshade -->
+              <path d="M52 24 H98 L110 72 H40 L52 24 Z" fill="url(#shadeGrad)" stroke="#d97706" stroke-width="1.8"/>
+              <defs>
+                <linearGradient id="shadeGrad" x1="75" y1="24" x2="75" y2="72" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="60%" stop-color="#fbbf24"/>
+                  <stop offset="100%" stop-color="#f59e0b"/>
+                </linearGradient>
+              </defs>
+              <!-- Black Fringe Trim -->
+              <path d="M40 72 H110" stroke="#1f1b16" stroke-width="2.5"/>
+              <path d="M42 73 V82 M48 73 V82 M54 73 V82 M60 73 V82 M66 73 V82 M72 73 V82 M78 73 V82 M84 73 V82 M90 73 V82 M96 73 V82 M102 73 V82 M108 73 V82" stroke="#1f1b16" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- Sculpted Leg Stand -->
+              <path d="M67 82 C66 96, 65 108, 69 120 C72 129, 73 137, 72 145 L83 145 C82 135, 84 127, 86 118 C88 106, 86 94, 83 82 Z" fill="#f5cba7" stroke="#c58b60" stroke-width="1.2"/>
+              <!-- Subtle fishnet criss-cross hint -->
+              <path d="M68 92 L84 104 M67 104 L85 116 M69 116 L83 128 M83 92 L67 104 M85 104 L68 116 M84 116 L70 128" stroke="rgba(31,27,22,0.34)" stroke-width="0.9"/>
+              <!-- Black High Heel -->
+              <path d="M71 143 L85 143 C87 148, 92 151, 95 153 L71 153 Z" fill="#18181b"/>
+              <rect x="71" y="150" width="3.5" height="9" fill="#18181b"/>
+              <!-- Wooden Pedestal Base -->
+              <rect x="52" y="158" width="46" height="9" rx="3" fill="#78350f" stroke="#fbbf24" stroke-width="1"/>
+              <rect x="46" y="166" width="58" height="6" rx="2.5" fill="#451a03"/>
+            </svg>
+          </div>
+          <div class="crate-tag">FRA-GEE-LAY! • MAJOR AWARD</div>
+        </div>
+
+        <!-- Sealed Envelope -->
+        <div id="envelope-wrap" class="envelope-wrap">
+          <div id="sparkle-layer" class="sparkle-layer"></div>
+          <button id="open-card-btn" type="button" class="envelope-btn" aria-label="Tap to open Christmas card">
+            <div class="envelope-card">
+              <div class="envelope-flap"></div>
+              <div class="envelope-border"></div>
+              <div class="brass-seal" aria-hidden="true">
+                <svg width="28" height="28" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+                </svg>
+              </div>
+              <div class="envelope-footer">
+                <p class="envelope-to">For Troy</p>
+                <p class="envelope-cta">Tap to Open</p>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Revealed Personal Letter -->
+        <div id="letter-wrap" class="hidden">
+          <article class="letter-card">
+            <div class="letter-top">
+              <span class="letter-badge">Christmas 2026</span>
+              <span style="color: #b45309; font-size: 16px;" aria-hidden="true">★</span>
+            </div>
+
+            <h1 class="letter-heading">Merry Christmas, Dad!</h1>
+
+            <div class="letter-body">
+              <p>
+                I just wanted to tell you how much I appreciate everything you've done for me throughout the years. Even when life gets busy, I never forget all the times you've been there for me, no matter the circumstances.
+              </p>
+              <p>
+                I always know how much you love and care for me. You've truly been the best dad a son could ask for.
+              </p>
+              <p>
+                Merry Christmas—and try not to shoot your eye out!
+              </p>
+            </div>
+
+            <p class="letter-sig">Love, Preston</p>
+
+            <div class="letter-footer-actions">
+              <button id="go-range-btn" type="button" class="btn-primary">
+                Step Out to the Backyard Range →
+              </button>
+              <button id="reseal-card-btn" type="button" class="btn-subtle-dark">
+                Re-seal Card
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 2: PHOTO GALLERY + BUILT-IN CHRISTMAS JUKEBOX
+      ========================================================== -->
+      <section id="tab-photos" class="tab-panel">
+        <div class="section-header">
+          <p class="eyebrow">Keepsake Album</p>
+          <h2 class="heading-serif">Dad &amp; Preston</h2>
+          <p class="subheading">Put on a holiday tune &amp; tap any photo to zoom in.</p>
+        </div>
+
+        <!-- Clean 5-Song Built-in Christmas Music Box Jukebox -->
+        <div class="jukebox-card">
+          <div class="jukebox-top">
+            <div class="jukebox-info">
+              <div class="jukebox-eyebrow">
+                <span>Christmas Music Box</span>
+                <span id="music-eq" class="eq-bars" aria-hidden="true">
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                </span>
+              </div>
+              <p id="music-track-label" class="jukebox-track">1/5 • Silent Night</p>
+            </div>
+
+            <div class="jukebox-controls">
+              <button id="music-prev-btn" type="button" class="jb-btn" aria-label="Previous song" title="Previous song">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+                </svg>
+              </button>
+              <button id="music-play-btn" type="button" class="jb-btn jb-play" aria-label="Play or pause">
+                <svg id="icon-play" width="18" height="18" fill="currentColor" viewBox="0 0 24 24" style="transform: translateX(1px);">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                <svg id="icon-pause" width="18" height="18" fill="currentColor" viewBox="0 0 24 24" class="hidden">
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                </svg>
+              </button>
+              <button id="music-next-btn" type="button" class="jb-btn" aria-label="Next song" title="Next song">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="jukebox-vol">
+            <button id="music-mute-btn" type="button" class="vol-btn" aria-label="Mute or unmute">
+              <svg id="icon-vol-on" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+              </svg>
+              <svg id="icon-vol-off" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="hidden">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+              </svg>
+            </button>
+            <input id="music-volume" type="range" min="0" max="100" value="65" class="vol-slider" aria-label="Music volume" />
+            <span id="music-vol-pct" class="vol-pct">65%</span>
+          </div>
+        </div>
+
+        <!-- 6 Polaroid Photos -->
+        <div id="polaroid-grid" class="polaroid-grid"></div>
+
+        <!-- Discreet Local Photo Tester -->
+        <div class="local-test-box">
+          <input id="local-photo-input" type="file" accept="image/*" multiple class="hidden" />
+          <button id="local-photo-btn" type="button" class="local-test-btn">
+            <svg width="16" height="16" fill="none" stroke="var(--brass-light)" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            Preview Local Photos (for Testing)
+          </button>
+          <p id="local-photo-status" class="local-test-status">
+            Pick up to 6 images from your device to test before uploading to GitHub Pages.
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 3: RED RYDER BACKYARD RANGE (MINI-GAME)
+      ========================================================== -->
+      <section id="tab-range" class="tab-panel">
+        <div class="section-header" style="margin-bottom: 12px;">
+          <p class="eyebrow">200-Shot Range Model</p>
+          <h2 class="heading-serif">Red Ryder Backyard Range</h2>
+          <p class="subheading">Tap targets to score 150+ and earn your Certificate!</p>
+        </div>
+
+        <!-- HUD -->
+        <div class="range-hud">
+          <div class="hud-box">
+            <div class="hud-label">Score</div>
+            <div id="hud-score" class="hud-val">0</div>
+          </div>
+          <div class="hud-box">
+            <div class="hud-label">Time</div>
+            <div id="hud-time" class="hud-val">30s</div>
+          </div>
+          <div class="hud-box">
+            <div class="hud-label">Best</div>
+            <div id="hud-best" class="hud-val">0</div>
+          </div>
+        </div>
+
+        <div class="range-toolbar">
+          <span id="combo-pill" class="combo-pill">Combo: x1</span>
+          <button id="sfx-toggle-btn" type="button" class="sfx-btn">
+            <span id="sfx-label">SFX: ON</span>
+          </button>
+        </div>
+
+        <!-- Canvas Stage -->
+        <div id="range-stage" class="range-stage">
+          <canvas id="rangeCanvas"></canvas>
+
+          <!-- Icicle Easter Egg Toast -->
+          <div id="eye-toast" class="eye-toast" role="status" aria-live="polite">
+            <!-- Playful Cracked Glasses SVG -->
+            <svg width="24" height="14" viewBox="0 0 28 16" fill="none">
+              <circle cx="7" cy="8" r="5.5" stroke="#fbbf24" stroke-width="1.8" fill="rgba(255,255,255,0.2)"/>
+              <circle cx="21" cy="8" r="5.5" stroke="#fbbf24" stroke-width="1.8" fill="rgba(255,255,255,0.2)"/>
+              <path d="M12.5 8 H15.5" stroke="#fbbf24" stroke-width="1.8"/>
+              <path d="M5 4 L8 8 L6 12 M7 8 L11 7" stroke="#ffffff" stroke-width="1.2"/>
+            </svg>
+            <span>Whoa! You'll shoot your eye out!</span>
+          </div>
+
+          <!-- Start / End Overlay -->
+          <div id="range-overlay" class="range-overlay">
+            <h3 id="overlay-title">Ready on the Fence?</h3>
+            <p id="overlay-desc">Tap tin cans, spinning bullseyes, and pop-up Black Bart bandits before the 30-second timer runs out. Watch out for those roofline icicles!</p>
+            <div id="overlay-legend" class="range-legend">
+              <span class="legend-chip">Tin Can +10</span>
+              <span class="legend-chip">Bullseye +25</span>
+              <span class="legend-chip">Black Bart +50</span>
+            </div>
+            <div class="range-overlay-btns">
+              <button id="start-range-btn" type="button" class="btn-primary">Start 30s Round</button>
+              <button id="overlay-cert-btn" type="button" class="btn-gold hidden">View Marksmanship Certificate</button>
+              <button id="overlay-trivia-btn" type="button" class="btn-gold hidden">Ready for A Christmas Story Trivia? →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Persistent Certificate / Trivia Shortcut Bar -->
+        <div class="range-bottom-bar">
+          <button id="persistent-cert-btn" type="button" class="btn-gold hidden">
+            ★ View Official Red Ryder Certificate
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 4: A CHRISTMAS STORY MOVIE TRIVIA
+      ========================================================== -->
+      <section id="tab-trivia" class="tab-panel">
+        <div class="section-header">
+          <p class="eyebrow">1983 Holiday Classic</p>
+          <h2 class="heading-serif">A Christmas Story Trivia</h2>
+          <p class="subheading">10 classic questions—how well do you know Ralphie's Christmas?</p>
+        </div>
+
+        <div class="trivia-card">
+          <!-- Active Question View -->
+          <div id="trivia-active">
+            <div class="trivia-progress-top">
+              <span id="trivia-q-count">Question 1 of 10</span>
+              <span id="trivia-score-live">Score: 0</span>
+            </div>
+            <div class="trivia-track">
+              <div id="trivia-fill" class="trivia-fill"></div>
+            </div>
+
+            <h3 id="trivia-question" class="trivia-q"></h3>
+            <div id="trivia-options" class="trivia-options"></div>
+
+            <div id="trivia-feedback" class="trivia-feedback hidden">
+              <strong id="trivia-fb-title"></strong>
+              <span id="trivia-fb-text"></span>
+            </div>
+
+            <div id="trivia-next-wrap" class="trivia-next-wrap hidden">
+              <button id="trivia-next-btn" type="button" class="btn-primary">Next Question →</button>
+            </div>
+          </div>
+
+          <!-- End Screen View -->
+          <div id="trivia-end" class="trivia-end hidden">
+            <p class="eyebrow" style="color: var(--crimson);">Final Score</p>
+            <div id="trivia-final-score" class="trivia-score-big">0 / 10</div>
+            <div id="trivia-rank" class="trivia-rank-badge">Major Award Winner!</div>
+            <p id="trivia-best-note" class="trivia-best-note">Best Trivia Score: 0 / 10</p>
+            <div class="trivia-end-btns">
+              <button id="trivia-replay-btn" type="button" class="btn-primary">Play Trivia Again</button>
+              <button id="trivia-to-range-btn" type="button" class="btn-gold">Back to BB Range</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Fixed 4-Tab Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button type="button" class="nav-btn active" data-tab="card">
+        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+        </svg>
+        <span>Card</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="photos">
+        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+        <span>Photos</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="range">
+        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8"/>
+          <circle cx="12" cy="12" r="3"/>
+          <path stroke-linecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+        </svg>
+        <span>BB Range</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="trivia">
+        <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+        </svg>
+        <span>Trivia</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Photo Lightbox Modal -->
+  <div id="lightbox-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <button id="lightbox-close" type="button" class="modal-close-btn" aria-label="Close photo">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+    <div class="lightbox-card">
+      <div id="lightbox-media" class="lightbox-media"></div>
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- Official Red Ryder Marksmanship Certificate Modal -->
+  <div id="cert-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <button id="cert-close" type="button" class="modal-close-btn" aria-label="Close certificate">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+    <div class="cert-card">
+      <div class="cert-inner">
+        <p class="cert-eyebrow">Official Award of Excellence</p>
+        <h3 class="cert-title">Marksmanship Certificate</h3>
+        <p class="cert-awarded">Proudly Presented To</p>
+        <div class="cert-name">Troy Ude</div>
+        <p class="cert-rank">
+          Official Red Ryder Carbine Action 200-Shot Range Model Marksman
+        </p>
+        <div class="cert-seal-row">
+          <div class="cert-gold-seal">Major<br/>Award</div>
+          <div class="cert-score-meta">
+            <span>Verified High Score</span>
+            <strong id="cert-score-val">150 pts</strong>
+            <span>Christmas 2026</span>
+          </div>
+        </div>
+        <button id="cert-to-trivia-btn" type="button" class="btn-primary">
+          Ready for A Christmas Story Trivia? →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      /* =========================================================
+         1. SAFE LOCALSTORAGE HELPERS
+      ========================================================== */
+      const KEY_RANGE_BEST = 'troy_christmas_range_best_v1';
+      const KEY_CERT_UNLOCKED = 'troy_christmas_cert_unlocked_v1';
+      const KEY_TRIVIA_BEST = 'troy_christmas_trivia_best_v1';
+
+      function getSaved(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? JSON.parse(val) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function setSaved(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      /* =========================================================
+         2. SHARED WEB AUDIO CONTEXT (MUSIC BOX + RANGE SFX)
+      ========================================================== */
+      let sharedAudioCtx = null;
+      let musicGain = null;
+      let sfxGain = null;
+
+      function ensureAudioContext() {
+        if (!sharedAudioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          sharedAudioCtx = new AC();
+          musicGain = sharedAudioCtx.createGain();
+          musicGain.gain.value = musicVolume;
+          musicGain.connect(sharedAudioCtx.destination);
+
+          sfxGain = sharedAudioCtx.createGain();
+          sfxGain.gain.value = 0.55;
+          sfxGain.connect(sharedAudioCtx.destination);
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume();
+        }
+      }
+
+      /* =========================================================
+         3. FALLING SNOW BACKGROUND CANVAS
+      ========================================================== */
+      const snowCanvas = document.getElementById('snowCanvas');
+      const snowCtx = snowCanvas.getContext('2d');
+      let snowFlakes = [];
+
+      function resizeSnow() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+        const count = Math.min(60, Math.floor(window.innerWidth / 14));
+        snowFlakes = Array.from({ length: count }, () => ({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 2 + 0.8,
+          vy: Math.random() * 0.55 + 0.25,
+          vx: Math.random() * 0.3 - 0.15,
+          a: Math.random() * 0.5 + 0.2,
+        }));
+      }
+
+      function animateSnow() {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (const f of snowFlakes) {
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(253, 246, 231, ${f.a})`;
+          snowCtx.fill();
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.y * 0.015) * 0.16;
+          if (f.y > snowCanvas.height + 5) {
+            f.y = -5;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width + 5) f.x = -5;
+          if (f.x < -5) f.x = snowCanvas.width + 5;
+        }
+        requestAnimationFrame(animateSnow);
+      }
+
+      /* =========================================================
+         4. TAB NAVIGATION
+      ========================================================== */
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const mainScroll = document.getElementById('main-scroll');
+      const tabPanels = {
+        card: document.getElementById('tab-card'),
+        photos: document.getElementById('tab-photos'),
+        range: document.getElementById('tab-range'),
+        trivia: document.getElementById('tab-trivia'),
+      };
+
+      function switchTab(tabName) {
+        Object.entries(tabPanels).forEach(([k, el]) => {
+          el.classList.toggle('active', k === tabName);
+        });
+        navBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        mainScroll.scrollTo({ top: 0, behavior: 'smooth' });
+        if (tabName === 'range') {
+          resizeRangeCanvas();
+        }
+      }
+
+      navBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('header-music-pill').addEventListener('click', () => {
+        switchTab('photos');
+      });
+
+      /* =========================================================
+         5. TAB 1: INTERACTIVE CHRISTMAS CARD + SPARKLE BURST
+      ========================================================== */
+      const envelopeWrap = document.getElementById('envelope-wrap');
+      const letterWrap = document.getElementById('letter-wrap');
+      const sparkleLayer = document.getElementById('sparkle-layer');
+
+      function burstSparkles() {
+        const glyphs = ['✦', '★', '❄', '✨'];
+        for (let i = 0; i < 14; i++) {
+          const el = document.createElement('span');
+          el.className = 'sparkle-dot';
+          el.textContent = glyphs[i % glyphs.length];
+          el.style.color = i % 2 === 0 ? '#fbbf24' : '#fdf6e7';
+          const angle = (Math.PI * 2 * i) / 14;
+          const dist = 55 + Math.random() * 65;
+          el.style.setProperty('--sx', `${Math.cos(angle) * dist}px`);
+          el.style.setProperty('--sy', `${Math.sin(angle) * dist}px`);
+          sparkleLayer.appendChild(el);
+          setTimeout(() => el.remove(), 950);
+        }
+      }
+
+      document.getElementById('open-card-btn').addEventListener('click', () => {
+        burstSparkles();
+        setTimeout(() => {
+          envelopeWrap.classList.add('hidden');
+          letterWrap.classList.remove('hidden');
+        }, 220);
+      });
+
+      document.getElementById('reseal-card-btn').addEventListener('click', () => {
+        letterWrap.classList.add('hidden');
+        envelopeWrap.classList.remove('hidden');
+      });
+
+      document.getElementById('go-range-btn').addEventListener('click', () => {
+        switchTab('range');
+      });
+
+      /* =========================================================
+         6. TAB 2: BUILT-IN 5-SONG CHRISTMAS JUKEBOX (WEB AUDIO)
+      ========================================================== */
+      const NOTE_FREQ = {
+        G3: 196.0, A3: 220.0, B3: 246.94,
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.0,
+        A4: 440.0, Bb4: 466.16, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99,
+      };
+
+      const PLAYLIST = [
+        {
+          title: 'Silent Night',
+          beatMs: 540,
+          notes: [
+            ['G4', 1.5], ['A4', 0.5], ['G4', 1], ['E4', 3],
+            ['G4', 1.5], ['A4', 0.5], ['G4', 1], ['E4', 3],
+            ['D5', 2], ['D5', 1], ['B4', 3],
+            ['C5', 2], ['C5', 1], ['G4', 3],
+            ['A4', 2], ['A4', 1], ['C5', 1.5], ['B4', 0.5], ['A4', 1],
+            ['G4', 1.5], ['A4', 0.5], ['G4', 1], ['E4', 3],
+            ['D5', 2], ['D5', 1], ['F5', 1.5], ['D5', 0.5], ['B4', 1],
+            ['C5', 3], ['E5', 3],
+            ['C5', 1.5], ['G4', 0.5], ['E4', 1], ['G4', 1.5], ['F4', 0.5], ['D4', 1],
+            ['C4', 4],
+          ],
+        },
+        {
+          title: 'Jingle Bells',
+          beatMs: 320,
+          notes: [
+            ['E4', 1], ['E4', 1], ['E4', 2],
+            ['E4', 1], ['E4', 1], ['E4', 2],
+            ['E4', 1], ['G4', 1], ['C4', 1.5], ['D4', 0.5], ['E4', 4],
+            ['F4', 1], ['F4', 1], ['F4', 1.5], ['F4', 0.5],
+            ['F4', 1], ['E4', 1], ['E4', 1], ['E4', 0.5], ['E4', 0.5],
+            ['E4', 1], ['D4', 1], ['D4', 1], ['E4', 1], ['D4', 2], ['G4', 2],
+            ['E4', 1], ['E4', 1], ['E4', 2],
+            ['E4', 1], ['E4', 1], ['E4', 2],
+            ['E4', 1], ['G4', 1], ['C4', 1.5], ['D4', 0.5], ['E4', 4],
+            ['F4', 1], ['F4', 1], ['F4', 1.5], ['F4', 0.5],
+            ['F4', 1], ['E4', 1], ['E4', 1], ['E4', 0.5], ['E4', 0.5],
+            ['G4', 1], ['G4', 1], ['F4', 1], ['D4', 1], ['C4', 4],
+          ],
+        },
+        {
+          title: 'We Wish You a Merry Christmas',
+          beatMs: 360,
+          notes: [
+            ['G4', 1], ['C5', 1], ['C5', 0.5], ['D5', 0.5], ['C5', 0.5], ['B4', 0.5],
+            ['A4', 1], ['A4', 1], ['A4', 1],
+            ['D5', 1], ['D5', 0.5], ['E5', 0.5], ['D5', 0.5], ['C5', 0.5],
+            ['B4', 1], ['G4', 1], ['G4', 1],
+            ['E5', 1], ['E5', 0.5], ['F5', 0.5], ['E5', 0.5], ['D5', 0.5],
+            ['C5', 1], ['A4', 1], ['G4', 0.5], ['G4', 0.5],
+            ['A4', 1], ['D5', 1], ['B4', 1], ['C5', 3],
+          ],
+        },
+        {
+          title: 'O Christmas Tree',
+          beatMs: 420,
+          notes: [
+            ['C4', 1], ['F4', 1.5], ['F4', 0.5], ['F4', 1],
+            ['G4', 1], ['A4', 1.5], ['A4', 0.5], ['A4', 1.5],
+            ['A4', 0.5], ['G4', 0.5], ['A4', 0.5], ['Bb4', 1], ['E4', 1], ['G4', 1], ['F4', 2],
+            ['C4', 1], ['F4', 1.5], ['F4', 0.5], ['F4', 1],
+            ['G4', 1], ['A4', 1.5], ['A4', 0.5], ['A4', 1.5],
+            ['A4', 0.5], ['G4', 0.5], ['A4', 0.5], ['Bb4', 1], ['E4', 1], ['G4', 1], ['F4', 2],
+            ['C5', 0.5], ['C5', 0.5], ['A4', 1], ['D5', 1.5], ['C5', 0.5],
+            ['C5', 0.5], ['Bb4', 0.5], ['Bb4', 2],
+            ['Bb4', 0.5], ['Bb4', 0.5], ['G4', 1], ['C5', 1.5], ['Bb4', 0.5],
+            ['Bb4', 0.5], ['A4', 0.5], ['A4', 3],
+          ],
+        },
+        {
+          title: 'Deck the Halls',
+          beatMs: 330,
+          notes: [
+            ['G4', 1.5], ['F4', 0.5], ['E4', 1], ['D4', 1],
+            ['C4', 1], ['D4', 1], ['E4', 1], ['C4', 1],
+            ['D4', 0.5], ['E4', 0.5], ['F4', 0.5], ['D4', 0.5], ['E4', 1.5], ['D4', 0.5],
+            ['C4', 1], ['B3', 1], ['C4', 2],
+            ['G4', 1.5], ['F4', 0.5], ['E4', 1], ['D4', 1],
+            ['C4', 1], ['D4', 1], ['E4', 1], ['C4', 1],
+            ['D4', 0.5], ['E4', 0.5], ['F4', 0.5], ['D4', 0.5], ['E4', 1.5], ['D4', 0.5],
+            ['C4', 1], ['B3', 1], ['C4', 2],
+            ['D4', 1.5], ['E4', 0.5], ['F4', 1], ['D4', 1],
+            ['E4', 1.5], ['F4', 0.5], ['G4', 1], ['D4', 1],
+            ['E4', 0.5], ['Fs4', 0.5], ['G4', 1], ['A4', 0.5], ['B4', 0.5], ['C5', 1],
+            ['B4', 1], ['A4', 1], ['G4', 2],
+            ['G4', 1.5], ['F4', 0.5], ['E4', 1], ['D4', 1],
+            ['C4', 1], ['D4', 1], ['E4', 1], ['C4', 1],
+            ['A4', 0.5], ['A4', 0.5], ['A4', 0.5], ['A4', 0.5], ['G4', 1.5], ['F4', 0.5],
+            ['E4', 1], ['D4', 1], ['C4', 3],
+          ],
+        },
+      ];
+
+      let trackIdx = 0;
+      let noteIdx = 0;
+      let musicPlaying = false;
+      let musicVolume = 0.65;
+      let lastMusicVol = 0.65;
+      let noteTimeout = null;
+
+      const trackLabelEl = document.getElementById('music-track-label');
+      const eqEl = document.getElementById('music-eq');
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const iconVolOn = document.getElementById('icon-vol-on');
+      const iconVolOff = document.getElementById('icon-vol-off');
+      const volSlider = document.getElementById('music-volume');
+      const volPct = document.getElementById('music-vol-pct');
+      const headerMusicPill = document.getElementById('header-music-pill');
+      const headerMusicText = document.getElementById('header-music-text');
+
+      function playMusicBoxNote(freq, durSec) {
+        if (!sharedAudioCtx || !musicGain || !freq) return;
+        const now = sharedAudioCtx.currentTime;
+
+        const osc1 = sharedAudioCtx.createOscillator();
+        const g1 = sharedAudioCtx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+
+        const osc2 = sharedAudioCtx.createOscillator();
+        const g2 = sharedAudioCtx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const tail = Math.max(1.05, durSec * 1.45);
+        g1.gain.setValueAtTime(0.0001, now);
+        g1.gain.linearRampToValueAtTime(0.24, now + 0.018);
+        g1.gain.exponentialRampToValueAtTime(0.0001, now + tail);
+
+        g2.gain.setValueAtTime(0.0001, now);
+        g2.gain.linearRampToValueAtTime(0.045, now + 0.014);
+        g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+
+        osc1.connect(g1);
+        g1.connect(musicGain);
+        osc2.connect(g2);
+        g2.connect(musicGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + tail + 0.05);
+        osc2.stop(now + 0.45);
+      }
+
+      function updateJukeboxUI() {
+        const track = PLAYLIST[trackIdx];
+        trackLabelEl.textContent = `${trackIdx + 1}/${PLAYLIST.length} • ${track.title}`;
+        iconPlay.classList.toggle('hidden', musicPlaying);
+        iconPause.classList.toggle('hidden', !musicPlaying);
+        eqEl.classList.toggle('playing', musicPlaying);
+        headerMusicPill.classList.toggle('inactive', !musicPlaying);
+        headerMusicText.textContent = track.title.split(' ')[0];
+
+        const muted = musicVolume === 0;
+        iconVolOn.classList.toggle('hidden', muted);
+        iconVolOff.classList.toggle('hidden', !muted);
+        volPct.textContent = `${Math.round(musicVolume * 100)}%`;
+      }
+
+      function clearMusicTimer() {
+        if (noteTimeout) {
+          clearTimeout(noteTimeout);
+          noteTimeout = null;
+        }
+      }
+
+      function scheduleNextNote() {
+        if (!musicPlaying) return;
+        const track = PLAYLIST[trackIdx];
+        if (noteIdx >= track.notes.length) {
+          noteIdx = 0;
+          trackIdx = (trackIdx + 1) % PLAYLIST.length;
+          updateJukeboxUI();
+          noteTimeout = setTimeout(scheduleNextNote, 850);
+          return;
+        }
+        const [noteName, beats] = track.notes[noteIdx];
+        const ms = beats * track.beatMs;
+        playMusicBoxNote(NOTE_FREQ[noteName], ms / 1000);
+        noteIdx++;
+        noteTimeout = setTimeout(scheduleNextNote, ms);
+      }
+
+      function startJukebox() {
+        ensureAudioContext();
+        musicPlaying = true;
+        clearMusicTimer();
+        updateJukeboxUI();
+        scheduleNextNote();
+      }
+
+      function pauseJukebox() {
+        musicPlaying = false;
+        clearMusicTimer();
+        updateJukeboxUI();
+      }
+
+      function stepTrack(delta) {
+        clearMusicTimer();
+        trackIdx = (trackIdx + delta + PLAYLIST.length) % PLAYLIST.length;
+        noteIdx = 0;
+        updateJukeboxUI();
+        if (musicPlaying) {
+          ensureAudioContext();
+          scheduleNextNote();
+        }
+      }
+
+      function setMusicVolume(v) {
+        musicVolume = Math.max(0, Math.min(1, v));
+        if (musicVolume > 0) lastMusicVol = musicVolume;
+        if (musicGain && sharedAudioCtx) {
+          musicGain.gain.setTargetAtTime(musicVolume, sharedAudioCtx.currentTime, 0.03);
+        }
+        volSlider.value = Math.round(musicVolume * 100);
+        updateJukeboxUI();
+      }
+
+      document.getElementById('music-play-btn').addEventListener('click', () => {
+        if (musicPlaying) pauseJukebox();
+        else startJukebox();
+      });
+      document.getElementById('music-prev-btn').addEventListener('click', () => stepTrack(-1));
+      document.getElementById('music-next-btn').addEventListener('click', () => stepTrack(1));
+      volSlider.addEventListener('input', (e) => setMusicVolume(Number(e.target.value) / 100));
+      document.getElementById('music-mute-btn').addEventListener('click', () => {
+        setMusicVolume(musicVolume > 0 ? 0 : (lastMusicVol || 0.65));
+      });
+
+      /* =========================================================
+         7. TAB 2: POLAROID GALLERY + LIGHTBOX + LOCAL TESTER
+      ========================================================== */
+      const photos = [
+        { file: 'photo1.jpg', src: './photo1.jpg', caption: 'Day One — 1997', loaded: false },
+        { file: 'photo2.jpg', src: './photo2.jpg', caption: 'Christmas Morning Together', loaded: false },
+        { file: 'photo3.jpg', src: './photo3.jpg', caption: 'Under the Christmas Tree', loaded: false },
+        { file: 'photo4.jpg', src: './photo4.jpg', caption: 'Checking Out the Presents', loaded: false },
+        { file: 'photo5.jpg', src: './photo5.jpg', caption: 'Backyard Adventures', loaded: false },
+        { file: 'photo6.jpg', src: './photo6.jpg', caption: 'Holiday Chess Match', loaded: false },
+      ];
+
+      const polaroidGrid = document.getElementById('polaroid-grid');
+      const lightboxModal = document.getElementById('lightbox-modal');
+      const lightboxMedia = document.getElementById('lightbox-media');
+      const lightboxCaption = document.getElementById('lightbox-caption');
+
+      function placeholderMarkup(filename) {
+        return `
+          <div class="polaroid-placeholder">
+            <div class="polaroid-ph-icon">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                <circle cx="12" cy="13" r="3"/>
+              </svg>
+            </div>
+            <p style="font-family: var(--font-serif); font-size: 14px; color: var(--brass-light); font-weight: 700;">${filename}</p>
+            <p style="font-size: 11px; color: var(--text-subtle); margin-top: 3px;">Place in repo folder next to index.html</p>
+          </div>
+        `;
+      }
+
+      function renderPolaroids() {
+        polaroidGrid.innerHTML = '';
+        photos.forEach((p, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'polaroid-card';
+          btn.innerHTML = `
+            <div class="polaroid-frame">
+              <img src="${p.src}" alt="${p.caption}" />
+              <div class="ph-wrap hidden">${placeholderMarkup(p.file)}</div>
+            </div>
+            <div class="polaroid-caption-row">
+              <p class="polaroid-caption">${p.caption}</p>
+              <span class="polaroid-num">0${idx + 1}</span>
+            </div>
+          `;
+          const img = btn.querySelector('img');
+          const ph = btn.querySelector('.ph-wrap');
+
+          img.onload = () => {
+            p.loaded = true;
+            img.classList.remove('hidden');
+            ph.classList.add('hidden');
+          };
+          img.onerror = () => {
+            p.loaded = false;
+            img.classList.add('hidden');
+            ph.classList.remove('hidden');
+          };
+
+          btn.addEventListener('click', () => {
+            lightboxMedia.innerHTML = p.loaded
+              ? `<img src="${p.src}" alt="${p.caption}" />`
+              : placeholderMarkup(p.file);
+            lightboxCaption.textContent = p.caption;
+            lightboxModal.classList.add('open');
+          });
+
+          polaroidGrid.appendChild(btn);
+        });
+      }
+
+      document.getElementById('lightbox-close').addEventListener('click', () => lightboxModal.classList.remove('open'));
+      lightboxModal.addEventListener('click', (e) => {
+        if (e.target === lightboxModal) lightboxModal.classList.remove('open');
+      });
+
+      const localPhotoInput = document.getElementById('local-photo-input');
+      const localPhotoStatus = document.getElementById('local-photo-status');
+      document.getElementById('local-photo-btn').addEventListener('click', () => localPhotoInput.click());
+      localPhotoInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []).slice(0, photos.length);
+        if (!files.length) return;
+        files.forEach((file, i) => {
+          photos[i].src = URL.createObjectURL(file);
+        });
+        renderPolaroids();
+        localPhotoStatus.textContent = `Loaded ${files.length} local photo${files.length > 1 ? 's' : ''} for preview.`;
+      });
+
+      /* =========================================================
+         8. TAB 3: RED RYDER BACKYARD RANGE (HTML5 CANVAS GAME)
+      ========================================================== */
+      const rangeStage = document.getElementById('range-stage');
+      const rangeCanvas = document.getElementById('rangeCanvas');
+      const rCtx = rangeCanvas.getContext('2d');
+
+      const hudScore = document.getElementById('hud-score');
+      const hudTime = document.getElementById('hud-time');
+      const hudBest = document.getElementById('hud-best');
+      const comboPill = document.getElementById('combo-pill');
+      const sfxToggleBtn = document.getElementById('sfx-toggle-btn');
+      const sfxLabel = document.getElementById('sfx-label');
+      const eyeToast = document.getElementById('eye-toast');
+
+      const rangeOverlay = document.getElementById('range-overlay');
+      const overlayTitle = document.getElementById('overlay-title');
+      const overlayDesc = document.getElementById('overlay-desc');
+      const overlayLegend = document.getElementById('overlay-legend');
+      const startRangeBtn = document.getElementById('start-range-btn');
+      const overlayCertBtn = document.getElementById('overlay-cert-btn');
+      const overlayTriviaBtn = document.getElementById('overlay-trivia-btn');
+      const persistentCertBtn = document.getElementById('persistent-cert-btn');
+
+      const certModal = document.getElementById('cert-modal');
+      const certScoreVal = document.getElementById('cert-score-val');
+
+      let rangeW = 360;
+      let rangeH = 300;
+      let sfxEnabled = true;
+      let rangeRunning = false;
+      let rangeScore = 0;
+      let rangeBest = Number(getSaved(KEY_RANGE_BEST, 0)) || 0;
+      let certUnlocked = Boolean(getSaved(KEY_CERT_UNLOCKED, false));
+      let rangeTimeLeft = 30;
+      let rangeStreak = 0;
+      let rangeLastFrame = 0;
+      let spawnCooldown = 0;
+      let toastTimer = null;
+
+      let targets = [];
+      let icicles = [];
+      let particles = [];
+      let floatingTexts = [];
+      let reticles = [];
+
+      function updateCertUI() {
+        hudBest.textContent = rangeBest;
+        certScoreVal.textContent = `${Math.max(150, rangeBest)} pts`;
+        persistentCertBtn.classList.toggle('hidden', !certUnlocked);
+      }
+
+      // Synthesized Web Audio SFX
+      function playRangeSFX(type) {
+        if (!sfxEnabled) return;
+        ensureAudioContext();
+        const now = sharedAudioCtx.currentTime;
+
+        if (type === 'bb') {
+          const osc = sharedAudioCtx.createOscillator();
+          const g = sharedAudioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(90, now + 0.06);
+          g.gain.setValueAtTime(0.28, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+          osc.connect(g);
+          g.connect(sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === 'can') {
+          [980, 1420].forEach((freq, i) => {
+            const osc = sharedAudioCtx.createOscillator();
+            const g = sharedAudioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(freq, now + i * 0.02);
+            g.gain.setValueAtTime(0.14, now + i * 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.connect(g);
+            g.connect(sfxGain);
+            osc.start(now + i * 0.02);
+            osc.stop(now + 0.17);
+          });
+        } else if (type === 'bullseye') {
+          const osc = sharedAudioCtx.createOscillator();
+          const g = sharedAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.setValueAtTime(1318, now + 0.06);
+          g.gain.setValueAtTime(0.26, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(g);
+          g.connect(sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'bandit') {
+          [523, 659, 784].forEach((freq, i) => {
+            const osc = sharedAudioCtx.createOscillator();
+            const g = sharedAudioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.045);
+            g.gain.setValueAtTime(0.22, now + i * 0.045);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.18);
+            osc.connect(g);
+            g.connect(sfxGain);
+            osc.start(now + i * 0.045);
+            osc.stop(now + i * 0.045 + 0.2);
+          });
+        } else if (type === 'icicle') {
+          [2200, 1750, 2650, 1400].forEach((freq, i) => {
+            const osc = sharedAudioCtx.createOscillator();
+            const g = sharedAudioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.025);
+            g.gain.setValueAtTime(0.16, now + i * 0.025);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.025 + 0.14);
+            osc.connect(g);
+            g.connect(sfxGain);
+            osc.start(now + i * 0.025);
+            osc.stop(now + i * 0.025 + 0.15);
+          });
+        }
+      }
+
+      sfxToggleBtn.addEventListener('click', () => {
+        sfxEnabled = !sfxEnabled;
+        sfxLabel.textContent = `SFX: ${sfxEnabled ? 'ON' : 'OFF'}`;
+      });
+
+      function initIcicles() {
+        icicles = [];
+        const count = 6;
+        for (let i = 0; i < count; i++) {
+          icicles.push({
+            x: (rangeW / (count + 1)) * (i + 1) + (Math.random() * 14 - 7),
+            y: 22,
+            len: 20 + Math.random() * 16,
+            intact: true,
+            respawn: 0,
+          });
+        }
+      }
+
+      function resizeRangeCanvas() {
+        const rect = rangeStage.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        rangeW = rect.width;
+        rangeH = rect.height;
+        rangeCanvas.width = Math.round(rangeW * dpr);
+        rangeCanvas.height = Math.round(rangeH * dpr);
+        rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!icicles.length) initIcicles();
+      }
+
+      function spawnTarget() {
+        const fenceY = rangeH * 0.66;
+        const r = Math.random();
+        if (r < 0.48) {
+          // Tin Can on fence
+          const fromLeft = Math.random() < 0.5;
+          targets.push({
+            type: 'can',
+            x: fromLeft ? -20 : rangeW + 20,
+            y: fenceY - 22,
+            vx: (fromLeft ? 1 : -1) * (42 + Math.random() * 38),
+            vy: 0,
+            w: 22,
+            h: 30,
+            rot: 0,
+            vrot: 0,
+            hit: false,
+            ttl: 9,
+          });
+        } else if (r < 0.8) {
+          // Spinning Red & White Bullseye
+          const fromLeft = Math.random() < 0.5;
+          targets.push({
+            type: 'bullseye',
+            x: fromLeft ? -24 : rangeW + 24,
+            y: rangeH * (0.34 + Math.random() * 0.22),
+            vx: (fromLeft ? 1 : -1) * (58 + Math.random() * 44),
+            vy: 0,
+            r: 20,
+            spin: 0,
+            hit: false,
+            ttl: 8,
+          });
+        } else {
+          // Pop-up Black Bart Bandit behind fence
+          const slotX = 48 + Math.random() * Math.max(40, rangeW - 96);
+          targets.push({
+            type: 'bandit',
+            x: slotX,
+            baseY: fenceY + 6,
+            y: fenceY + 34,
+            popHeight: 42,
+            age: 0,
+            duration: 2.05,
+            hit: false,
+          });
+        }
+      }
+
+      function addBurst(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 40 + Math.random() * 110;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 35,
+            r: 2 + Math.random() * 2.5,
+            color,
+            life: 0.55,
+            maxLife: 0.55,
+          });
+        }
+      }
+
+      function showEyeToast() {
+        eyeToast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          eyeToast.classList.remove('show');
+        }, 2100);
+      }
+
+      function handleRangeShot(clientX, clientY) {
+        if (!rangeRunning) return;
+        const rect = rangeCanvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        playRangeSFX('bb');
+        reticles.push({ x, y, life: 0.32, maxLife: 0.32 });
+
+        // Check roofline icicles (Easter Egg!)
+        for (const ic of icicles) {
+          if (ic.intact && Math.abs(x - ic.x) < 18 && y >= ic.y - 6 && y <= ic.y + ic.len + 12) {
+            ic.intact = false;
+            ic.respawn = 5.5;
+            playRangeSFX('icicle');
+            addBurst(ic.x, ic.y + ic.len * 0.5, '#bae6fd', 12);
+            showEyeToast();
+            return;
+          }
+        }
+
+        // Check targets (topmost first)
+        for (let i = targets.length - 1; i >= 0; i--) {
+          const t = targets[i];
+          if (t.hit) continue;
+
+          if (t.type === 'can') {
+            if (x >= t.x - t.w * 0.8 && x <= t.x + t.w * 0.8 && y >= t.y - t.h * 0.8 && y <= t.y + t.h * 0.8) {
+              t.hit = true;
+              t.vy = -170;
+              t.vx = (Math.random() < 0.5 ? -1 : 1) * 90;
+              t.vrot = (Math.random() < 0.5 ? -1 : 1) * 11;
+              scoreHit(10, t.x, t.y - 12, 'can', '#fbbf24');
+              return;
+            }
+          } else if (t.type === 'bullseye') {
+            const dist = Math.hypot(x - t.x, y - t.y);
+            if (dist <= t.r + 8) {
+              t.hit = true;
+              scoreHit(25, t.x, t.y - 10, 'bullseye', '#dc2626');
+              return;
+            }
+          } else if (t.type === 'bandit') {
+            const dist = Math.hypot(x - t.x, y - (t.y - 16));
+            if (dist <= 28) {
+              t.hit = true;
+              scoreHit(50, t.x, t.y - 26, 'bandit', '#fde047');
+              return;
+            }
+          }
+        }
+
+        // Missed shot resets streak
+        rangeStreak = 0;
+        comboPill.textContent = 'Combo: x1';
+      }
+
+      function scoreHit(basePts, x, y, sfxType, color) {
+        rangeStreak++;
+        const mult = rangeStreak >= 6 ? 2 : rangeStreak >= 3 ? 1.5 : 1;
+        const pts = Math.round(basePts * mult);
+        rangeScore += pts;
+        hudScore.textContent = rangeScore;
+        comboPill.textContent = `Combo: x${mult}`;
+        playRangeSFX(sfxType);
+        addBurst(x, y, color, 11);
+        floatingTexts.push({ x, y, text: `+${pts}`, color: '#fde047', life: 0.75, maxLife: 0.75 });
+      }
+
+      rangeCanvas.addEventListener('pointerdown', (e) => {
+        handleRangeShot(e.clientX, e.clientY);
+      });
+
+      function startRangeRound() {
+        ensureAudioContext();
+        resizeRangeCanvas();
+        rangeRunning = true;
+        rangeScore = 0;
+        rangeTimeLeft = 30;
+        rangeStreak = 0;
+        targets = [];
+        particles = [];
+        floatingTexts = [];
+        reticles = [];
+        initIcicles();
+        spawnCooldown = 0.25;
+
+        hudScore.textContent = '0';
+        hudTime.textContent = '30s';
+        comboPill.textContent = 'Combo: x1';
+        rangeOverlay.classList.add('hidden');
+        rangeLastFrame = performance.now();
+      }
+
+      function endRangeRound() {
+        rangeRunning = false;
+        let newlyUnlocked = false;
+        if (rangeScore > rangeBest) {
+          rangeBest = rangeScore;
+          setSaved(KEY_RANGE_BEST, rangeBest);
+        }
+        if (rangeScore >= 150 && !certUnlocked) {
+          certUnlocked = true;
+          newlyUnlocked = true;
+          setSaved(KEY_CERT_UNLOCKED, true);
+        }
+        updateCertUI();
+
+        overlayLegend.classList.add('hidden');
+        overlayTitle.textContent = newlyUnlocked
+          ? 'Marksmanship Unlocked!'
+          : rangeScore >= 150
+          ? `Sharp Shooting! ${rangeScore} pts`
+          : `Round Complete — ${rangeScore} pts`;
+        overlayDesc.textContent =
+          rangeScore >= 150
+            ? 'You earned the Official Red Ryder Carbine Action 200-Shot Range Model Certificate!'
+            : `Score 150+ points in a round to unlock your Official Red Ryder Certificate. (Best: ${rangeBest} pts)`;
+        startRangeBtn.textContent = 'Play Again (30s)';
+        overlayCertBtn.classList.toggle('hidden', !certUnlocked);
+        overlayTriviaBtn.classList.remove('hidden');
+        rangeOverlay.classList.remove('hidden');
+      }
+
+      startRangeBtn.addEventListener('click', startRangeRound);
+
+      function openCertificate() {
+        updateCertUI();
+        certModal.classList.add('open');
+      }
+
+      overlayCertBtn.addEventListener('click', openCertificate);
+      persistentCertBtn.addEventListener('click', openCertificate);
+      document.getElementById('cert-close').addEventListener('click', () => certModal.classList.remove('open'));
+      certModal.addEventListener('click', (e) => {
+        if (e.target === certModal) certModal.classList.remove('open');
+      });
+
+      overlayTriviaBtn.addEventListener('click', () => switchTab('trivia'));
+      document.getElementById('cert-to-trivia-btn').addEventListener('click', () => {
+        certModal.classList.remove('open');
+        switchTab('trivia');
+      });
+
+      function drawRangeScene(now) {
+        const dt = Math.min(0.05, (now - rangeLastFrame) / 1000 || 0.016);
+        rangeLastFrame = now;
+
+        if (rangeRunning) {
+          rangeTimeLeft -= dt;
+          if (rangeTimeLeft <= 0) {
+            rangeTimeLeft = 0;
+            hudTime.textContent = '0s';
+            endRangeRound();
+          } else {
+            hudTime.textContent = `${Math.ceil(rangeTimeLeft)}s`;
+          }
+
+          spawnCooldown -= dt;
+          if (spawnCooldown <= 0 && targets.length < 6) {
+            spawnTarget();
+            spawnCooldown = 0.62 + Math.random() * 0.45;
+          }
+
+          for (const ic of icicles) {
+            if (!ic.intact) {
+              ic.respawn -= dt;
+              if (ic.respawn <= 0) ic.intact = true;
+            }
+          }
+        }
+
+        // 1. Winter Sky Gradient
+        const sky = rCtx.createLinearGradient(0, 0, 0, rangeH);
+        sky.addColorStop(0, '#0f202c');
+        sky.addColorStop(0.65, '#1d3745');
+        sky.addColorStop(1, '#284552');
+        rCtx.fillStyle = sky;
+        rCtx.fillRect(0, 0, rangeW, rangeH);
+
+        // 2. Distant Snowy Pine Silhouettes
+        rCtx.fillStyle = 'rgba(15, 32, 26, 0.72)';
+        for (let i = 0; i < 6; i++) {
+          const px = (rangeW / 5) * i + 10;
+          const py = rangeH * 0.62;
+          rCtx.beginPath();
+          rCtx.moveTo(px, py - 52);
+          rCtx.lineTo(px - 22, py);
+          rCtx.lineTo(px + 22, py);
+          rCtx.closePath();
+          rCtx.fill();
+        }
+
+        const fenceY = rangeH * 0.66;
+
+        // 3. Draw Pop-up Black Bart Bandits (behind fence)
+        for (let i = targets.length - 1; i >= 0; i--) {
+          const t = targets[i];
+          if (t.type === 'bandit') {
+            if (rangeRunning) t.age += dt;
+            const prog = Math.min(1, t.age / t.duration);
+            const lift = Math.sin(prog * Math.PI);
+            t.y = t.baseY - lift * t.popHeight;
+
+            if (!t.hit) {
+              // Bandit Cutout
+              rCtx.save();
+              rCtx.translate(t.x, t.y);
+              // Coat
+              rCtx.fillStyle = '#18181b';
+              rCtx.fillRect(-16, -6, 32, 34);
+              // Head
+              rCtx.fillStyle = '#f5d0a9';
+              rCtx.beginPath();
+              rCtx.arc(0, -14, 11, 0, Math.PI * 2);
+              rCtx.fill();
+              // Bandit Mask
+              rCtx.fillStyle = '#111827';
+              rCtx.fillRect(-10, -18, 20, 6);
+              rCtx.fillStyle = '#ffffff';
+              rCtx.fillRect(-6, -16, 3, 2);
+              rCtx.fillRect(3, -16, 3, 2);
+              // Cowboy Hat
+              rCtx.fillStyle = '#27272a';
+              rCtx.fillRect(-17, -24, 34, 4);
+              rCtx.fillRect(-10, -33, 20, 10);
+              rCtx.restore();
+            }
+            if (t.age >= t.duration || t.hit) {
+              targets.splice(i, 1);
+            }
+          }
+        }
+
+        // 4. Wooden Backyard Fence
+        rCtx.fillStyle = '#6b4226';
+        rCtx.fillRect(0, fenceY, rangeW, rangeH - fenceY);
+        rCtx.strokeStyle = '#4a2c18';
+        rCtx.lineWidth = 2;
+        const plankW = 26;
+        for (let x = 0; x < rangeW; x += plankW) {
+          rCtx.strokeRect(x, fenceY, plankW, rangeH - fenceY);
+        }
+        // Snow cap on fence top
+        rCtx.fillStyle = '#f1f5f9';
+        rCtx.fillRect(0, fenceY - 4, rangeW, 6);
+
+        // Snowy Yard Foreground
+        rCtx.fillStyle = '#e2e8f0';
+        rCtx.beginPath();
+        rCtx.moveTo(0, rangeH * 0.86);
+        rCtx.quadraticCurveTo(rangeW * 0.5, rangeH * 0.8, rangeW, rangeH * 0.87);
+        rCtx.lineTo(rangeW, rangeH);
+        rCtx.lineTo(0, rangeH);
+        rCtx.closePath();
+        rCtx.fill();
+
+        // 5. Roofline & Hanging Icicles (Top)
+        rCtx.fillStyle = '#3b2416';
+        rCtx.fillRect(0, 0, rangeW, 18);
+        rCtx.fillStyle = '#f8fafc';
+        rCtx.fillRect(0, 14, rangeW, 7);
+
+        for (const ic of icicles) {
+          if (!ic.intact) continue;
+          rCtx.fillStyle = 'rgba(186, 230, 253, 0.9)';
+          rCtx.beginPath();
+          rCtx.moveTo(ic.x - 5, ic.y);
+          rCtx.lineTo(ic.x + 5, ic.y);
+          rCtx.lineTo(ic.x, ic.y + ic.len);
+          rCtx.closePath();
+          rCtx.fill();
+        }
+
+        // 6. Update & Draw Tin Cans + Spinning Bullseyes
+        for (let i = targets.length - 1; i >= 0; i--) {
+          const t = targets[i];
+          if (t.type === 'can') {
+            if (rangeRunning || t.hit) {
+              t.x += t.vx * dt;
+              if (t.hit) {
+                t.vy += 460 * dt;
+                t.y += t.vy * dt;
+                t.rot += t.vrot * dt;
+              }
+            }
+            rCtx.save();
+            rCtx.translate(t.x, t.y);
+            rCtx.rotate(t.rot);
+            rCtx.fillStyle = '#94a3b8';
+            rCtx.fillRect(-10, -14, 20, 28);
+            rCtx.fillStyle = '#b91c1c';
+            rCtx.fillRect(-10, -6, 20, 12);
+            rCtx.fillStyle = '#e2e8f0';
+            rCtx.fillRect(-10, -14, 20, 3);
+            rCtx.restore();
+
+            if (t.x < -45 || t.x > rangeW + 45 || t.y > rangeH + 40) {
+              targets.splice(i, 1);
+            }
+          } else if (t.type === 'bullseye') {
+            if (rangeRunning) {
+              t.x += t.vx * dt;
+              t.spin += dt * 4.5;
+            }
+            if (t.hit) {
+              targets.splice(i, 1);
+              continue;
+            }
+            rCtx.save();
+            rCtx.translate(t.x, t.y);
+            rCtx.scale(Math.max(0.35, Math.abs(Math.cos(t.spin))), 1);
+            rCtx.beginPath();
+            rCtx.arc(0, 0, t.r, 0, Math.PI * 2);
+            rCtx.fillStyle = '#dc2626';
+            rCtx.fill();
+            rCtx.beginPath();
+            rCtx.arc(0, 0, t.r * 0.68, 0, Math.PI * 2);
+            rCtx.fillStyle = '#fdf6e7';
+            rCtx.fill();
+            rCtx.beginPath();
+            rCtx.arc(0, 0, t.r * 0.34, 0, Math.PI * 2);
+            rCtx.fillStyle = '#dc2626';
+            rCtx.fill();
+            rCtx.restore();
+
+            if (t.x < -40 || t.x > rangeW + 40) {
+              targets.splice(i, 1);
+            }
+          }
+        }
+
+        // 7. Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 240 * dt;
+          rCtx.globalAlpha = p.life / p.maxLife;
+          rCtx.fillStyle = p.color;
+          rCtx.beginPath();
+          rCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          rCtx.fill();
+          rCtx.globalAlpha = 1;
+        }
+
+        // 8. Reticle Feedback
+        for (let i = reticles.length - 1; i >= 0; i--) {
+          const rc = reticles[i];
+          rc.life -= dt;
+          if (rc.life <= 0) {
+            reticles.splice(i, 1);
+            continue;
+          }
+          rCtx.save();
+          rCtx.globalAlpha = rc.life / rc.maxLife;
+          rCtx.strokeStyle = '#fbbf24';
+          rCtx.lineWidth = 2;
+          rCtx.beginPath();
+          rCtx.arc(rc.x, rc.y, 13, 0, Math.PI * 2);
+          rCtx.stroke();
+          rCtx.beginPath();
+          rCtx.moveTo(rc.x - 18, rc.y);
+          rCtx.lineTo(rc.x + 18, rc.y);
+          rCtx.moveTo(rc.x, rc.y - 18);
+          rCtx.lineTo(rc.x, rc.y + 18);
+          rCtx.stroke();
+          rCtx.restore();
+        }
+
+        // 9. Floating Score Texts
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.life -= dt;
+          if (ft.life <= 0) {
+            floatingTexts.splice(i, 1);
+            continue;
+          }
+          ft.y -= 34 * dt;
+          rCtx.save();
+          rCtx.globalAlpha = ft.life / ft.maxLife;
+          rCtx.font = 'bold 16px Georgia, serif';
+          rCtx.fillStyle = ft.color;
+          rCtx.textAlign = 'center';
+          rCtx.fillText(ft.text, ft.x, ft.y);
+          rCtx.restore();
+        }
+
+        requestAnimationFrame(drawRangeScene);
+      }
+
+      /* =========================================================
+         9. TAB 4: A CHRISTMAS STORY MOVIE TRIVIA (10 QUESTIONS)
+      ========================================================== */
+      const TRIVIA_DATA = [
+        {
+          q: 'What exact BB gun does Ralphie want for Christmas?',
+          opts: [
+            'Official Red Ryder Carbine Action 200-Shot Range Model Air Rifle',
+            'Daisy Western Repeater 500-Shot Deluxe Rifle',
+            'Lone Ranger Silver Bullet Air Carbine',
+            'Winchester Junior Holiday Target Rifle',
+          ],
+          ans: 0,
+          note: '"With a compass in the stock and this thing which tells time!"',
+        },
+        {
+          q: 'What word is stamped on the wooden crate holding the Leg Lamp that the Old Man thinks is Italian?',
+          opts: ['DELICATO', 'FRA-GEE-LAY (Fragile)', 'PREZIOSO', 'MANEGGIARE'],
+          ans: 1,
+          note: '"Fra-gee-lay! It must be Italian!"',
+        },
+        {
+          q: 'What does Flick get double-dog-dared to stick his tongue onto?',
+          opts: [
+            'The school bus bumper',
+            'The school flagpole',
+            'The porch railing',
+            'A frozen sled runner',
+          ],
+          ans: 1,
+          note: 'Schwartz bypassed the double-dare and went straight for the sinister triple-dog-dare!',
+        },
+        {
+          q: 'What secret message does Ralphie decode with his Little Orphan Annie decoder pin?',
+          opts: [
+            '"Meet me at the secret fort"',
+            '"Be sure to drink your Ovaltine"',
+            '"Watch out for Black Bart"',
+            '"Merry Christmas from Annie"',
+          ],
+          ans: 1,
+          note: '"A crummy commercial? Son of a gun!"',
+        },
+        {
+          q: 'What is the name of the yellow-eyed neighborhood bully?',
+          opts: ['Grover Dill', 'Scut Farkus', 'Randy Parker', 'Flick Miller'],
+          ans: 1,
+          note: 'Scut Farkus—he had yellow eyes! So help me, yellow eyes!',
+        },
+        {
+          q: 'What embarrassing Christmas gift does Aunt Clara make for Ralphie?',
+          opts: [
+            'A bright orange wool sweater',
+            'Pink bunny pajamas',
+            'Elf shoes with jingle bells',
+            'A knitted snowsuit',
+          ],
+          ans: 1,
+          note: '"He looks like a deranged Easter Bunny!"',
+        },
+        {
+          q: 'Whose dogs break into the kitchen and steal the Christmas turkey?',
+          opts: [
+            'The Farkus hounds',
+            'The Bumpuses (Bumpus hounds)',
+            'The Higbee dogs',
+            'The Schwartz sheepdogs',
+          ],
+          ans: 1,
+          note: '"Sons of Bumpuses!"—the smell of that turkey was too much for them.',
+        },
+        {
+          q: 'Where does the Parker family end up eating Christmas dinner?',
+          opts: [
+            'Higbee\'s Department Store Café',
+            'A Chinese restaurant (Bo Ling Chop Suey Palace)',
+            'The local diner on Hohman Street',
+            'Aunt Clara\'s house',
+          ],
+          ans: 1,
+          note: 'Complete with a memorable rendition of "Fa-ra-ra-ra-ra" and Peking duck!',
+        },
+        {
+          q: 'When Ralphie freezes up on Santa\'s lap, what gift does he accidentally blurt out first?',
+          opts: ['A fire truck', 'A football', 'A chemistry set', 'A sled'],
+          ans: 1,
+          note: '"A football? What\'s a football?" Thankfully he remembered the Red Ryder on his way down the slide!',
+        },
+        {
+          q: 'What does Ralphie\'s mom wash his mouth out with after he drops the "fudge" word?',
+          opts: ['Ivory soap', 'Lifebuoy soap', 'Palmolive soap', 'Lava soap'],
+          ans: 1,
+          note: 'Ralphie considered himself a connoisseur of soaps—and Lifebuoy was by far the worst!',
+        },
+      ];
+
+      let triviaIdx = 0;
+      let triviaScore = 0;
+      let triviaBest = Number(getSaved(KEY_TRIVIA_BEST, 0)) || 0;
+      let triviaAnswered = false;
+
+      const triviaActiveEl = document.getElementById('trivia-active');
+      const triviaEndEl = document.getElementById('trivia-end');
+      const triviaQCount = document.getElementById('trivia-q-count');
+      const triviaScoreLive = document.getElementById('trivia-score-live');
+      const triviaFill = document.getElementById('trivia-fill');
+      const triviaQuestion = document.getElementById('trivia-question');
+      const triviaOptions = document.getElementById('trivia-options');
+      const triviaFeedback = document.getElementById('trivia-feedback');
+      const triviaFbTitle = document.getElementById('trivia-fb-title');
+      const triviaFbText = document.getElementById('trivia-fb-text');
+      const triviaNextWrap = document.getElementById('trivia-next-wrap');
+      const triviaNextBtn = document.getElementById('trivia-next-btn');
+
+      function renderTriviaQuestion() {
+        const item = TRIVIA_DATA[triviaIdx];
+        triviaAnswered = false;
+        triviaQCount.textContent = `Question ${triviaIdx + 1} of ${TRIVIA_DATA.length}`;
+        triviaScoreLive.textContent = `Score: ${triviaScore}`;
+        triviaFill.style.width = `${((triviaIdx + 1) / TRIVIA_DATA.length) * 100}%`;
+        triviaQuestion.textContent = item.q;
+        triviaFeedback.classList.add('hidden');
+        triviaNextWrap.classList.add('hidden');
+        triviaNextBtn.textContent =
+          triviaIdx === TRIVIA_DATA.length - 1 ? 'See Final Score →' : 'Next Question →';
+
+        triviaOptions.innerHTML = '';
+        item.opts.forEach((optText, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'trivia-opt';
+          btn.textContent = optText;
+          btn.addEventListener('click', () => selectTriviaAnswer(i));
+          triviaOptions.appendChild(btn);
+        });
+      }
+
+      function selectTriviaAnswer(choiceIdx) {
+        if (triviaAnswered) return;
+        triviaAnswered = true;
+        const item = TRIVIA_DATA[triviaIdx];
+        const btns = triviaOptions.querySelectorAll('.trivia-opt');
+
+        btns.forEach((b, i) => {
+          b.disabled = true;
+          if (i === item.ans) b.classList.add('correct');
+          else if (i === choiceIdx) b.classList.add('wrong');
+        });
+
+        const isCorrect = choiceIdx === item.ans;
+        if (isCorrect) triviaScore++;
+        triviaScoreLive.textContent = `Score: ${triviaScore}`;
+
+        triviaFbTitle.textContent = isCorrect ? 'Correct! ★' : 'Oh, Fudge! Not quite.';
+        triviaFbTitle.style.color = isCorrect ? '#15803d' : '#b91c1c';
+        triviaFbText.textContent = item.note;
+        triviaFeedback.classList.remove('hidden');
+        triviaNextWrap.classList.remove('hidden');
+      }
+
+      function showTriviaEnd() {
+        if (triviaScore > triviaBest) {
+          triviaBest = triviaScore;
+          setSaved(KEY_TRIVIA_BEST, triviaBest);
+        }
+
+        let rank = 'Oh, Fudge!';
+        if (triviaScore === 10) rank = 'Triple-Dog-Dare Legend!';
+        else if (triviaScore >= 7) rank = 'Major Award Winner!';
+        else if (triviaScore >= 4) rank = 'Little Orphan Annie Decoder';
+
+        document.getElementById('trivia-final-score').textContent = `${triviaScore} / ${TRIVIA_DATA.length}`;
+        document.getElementById('trivia-rank').textContent = rank;
+        document.getElementById('trivia-best-note').textContent = `Best Trivia Score: ${triviaBest} / ${TRIVIA_DATA.length}`;
+
+        triviaActiveEl.classList.add('hidden');
+        triviaEndEl.classList.remove('hidden');
+      }
+
+      function resetTrivia() {
+        triviaIdx = 0;
+        triviaScore = 0;
+        triviaEndEl.classList.add('hidden');
+        triviaActiveEl.classList.remove('hidden');
+        renderTriviaQuestion();
+      }
+
+      triviaNextBtn.addEventListener('click', () => {
+        if (triviaIdx < TRIVIA_DATA.length - 1) {
+          triviaIdx++;
+          renderTriviaQuestion();
+        } else {
+          showTriviaEnd();
+        }
+      });
+
+      document.getElementById('trivia-replay-btn').addEventListener('click', resetTrivia);
+      document.getElementById('trivia-to-range-btn').addEventListener('click', () => switchTab('range'));
+
+      /* =========================================================
+         10. BOOTSTRAP ON WINDOW LOAD
+      ========================================================== */
+      window.addEventListener('resize', () => {
+        resizeSnow();
+        resizeRangeCanvas();
+      });
+
+      window.onload = function () {
+        resizeSnow();
+        animateSnow();
+        updateJukeboxUI();
+        setMusicVolume(0.65);
+        renderPolaroids();
+        updateCertUI();
+        resizeRangeCanvas();
+        rangeLastFrame = performance.now();
+        requestAnimationFrame(drawRangeScene);
+        renderTriviaQuestion();
+      };
+    })();
+  </script>
+</body>
+</html>
